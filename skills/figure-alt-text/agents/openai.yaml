@@ -1,0 +1,4 @@
+interface:
+  display_name: "Figure Alt Text"
+  short_description: "Alt text for report figures from the image and its caption"
+  default_prompt: "Use $figure-alt-text to propose alt text for every figure in this Word report, checking each image against its caption, and give me a CSV to approve."

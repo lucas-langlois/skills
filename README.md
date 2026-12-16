@@ -8,6 +8,7 @@ Each skill lives in its own folder under `skills/`, with a `SKILL.md` entry poin
 
 | Skill | Purpose |
 | --- | --- |
+| [figure-alt-text](skills/figure-alt-text/SKILL.md) | Propose and check alt text for every figure in a Word report from the image itself and its caption (every caption-defined element carried over), in the report's approved house style. |
 | [manuscript-citation-audit](skills/manuscript-citation-audit/SKILL.md) | Find original publications and check whether each cited manuscript claim is supported by the relevant full text. |
 | [scientist-led-writing](skills/scientist-led-writing/SKILL.md) | Review, draft and edit scientific reports or journal manuscripts while preserving author decisions, evidence, Word review history and EndNote fields. Works with any supplied template. |
 
@@ -29,16 +30,23 @@ Use $skill-installer to install scientist-led-writing from
 https://github.com/lucas-langlois/skills/tree/main/skills/scientist-led-writing
 ```
 
+For the alt-text skill, ask:
+
+```text
+Use $skill-installer to install figure-alt-text from
+https://github.com/lucas-langlois/skills/tree/main/skills/figure-alt-text
+```
+
 ## Install in Claude Code
 
 Ask Opus or Sonnet in Claude Code:
 
 ```text
-Install manuscript-citation-audit and scientist-led-writing from
+Install manuscript-citation-audit, scientist-led-writing and figure-alt-text from
 https://github.com/lucas-langlois/skills as personal Claude Code skills.
 Copy each complete folder from skills/ into ~/.claude/skills/, including
 its supporting files. Compare any existing installation before replacing
-it, preserve local changes, and verify that both skills are available.
+it, preserve local changes, and verify that the skills are available.
 ```
 
 ## Use the citation audit
@@ -72,6 +80,24 @@ In Claude Code, use `/scientist-led-writing` instead of `$scientist-led-writing`
 The skill supports audits, proofreading/formatting, revision and drafting from supplied evidence. It includes blank author-brief, evidence-ledger and review-register forms, plus a read-only DOCX structural audit that uses Python 3's standard library. Native Word/EndNote operations and rendered-page review still depend on available host tools.
 
 Use any supplied report or journal template; NESP is optional. The included NESP 2026 profile records one inspected template's requirements and conflicts. The institutional Word template itself is not distributed. Users should supply their current authorised template, and the agent should inspect it rather than applying the NESP profile to unrelated documents.
+
+## Use figure alt text
+
+```text
+Use $figure-alt-text to propose alt text for every figure in report.docx.
+Look at each image, follow the house style of the approved examples, and
+give me a CSV to approve. Don't edit the report.
+```
+
+In Claude Code, use `/figure-alt-text`. The skill bundles three Python 3.8+ scripts:
+
+- `extract_figures.py` exports each image with its caption, the body sentences that cite it, its current alt text and a proposals skeleton. It crops images as Word shows them when Pillow is installed; otherwise it uses the standard library only.
+- `check_alt_text.py` lints proposals against their captions. It flags caption elements left out, years, interpretive wording and house terms.
+- `apply_alt_text.py` writes only approved text into a new copy. It refuses stale proposals and checks that each target holds its new text and no other alt text changed.
+
+By default, alt text describes how a figure is built, not what it shows, and carries over everything the caption defines. The agent records disagreements between the image, the caption and the body text for the author.
+
+The agent first writes a short house-style note from the alt text the author has already approved in that document or its previous edition. Without approved text, it uses the skill's default patterns and asks the author to confirm a few proposals.
 
 ## Add another skill
 
